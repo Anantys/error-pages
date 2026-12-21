@@ -360,19 +360,22 @@
     </footer>
 
     <script>
-      // English by default; French when the visitor picked it, or when the browser's
-      // first language (the source of Accept-Language) is French.
+      // The URL's locale wins (`/fr/...` French, `/en|es|de/...` English, the
+      // only other copy); without one, the visitor's pick, then the browser's
+      // first language (the source of Accept-Language), English by default.
       (function () {
         var titles = { en: "Server error · Anantys", fr: "Erreur serveur · Anantys" };
         var switcher = document.querySelector(".lang-switch");
         var preferred = (navigator.languages || [navigator.language || ""])[0];
+        var segment = (location.pathname.match(/^\/(fr|en|es|de)(?:\/|$)/) || [])[1];
+        var fromUrl = segment ? (segment === "fr" ? "fr" : "en") : null;
         function apply(lang) {
           document.documentElement.lang = lang;
           document.title = titles[lang];
           switcher.textContent = lang === "fr" ? "English" : "Français";
           switcher.lang = lang === "fr" ? "en" : "fr";
         }
-        apply(localStorage.getItem("anantys-lang") || (/^fr\b/i.test(preferred) ? "fr" : "en"));
+        apply(fromUrl || localStorage.getItem("anantys-lang") || (/^fr\b/i.test(preferred) ? "fr" : "en"));
         switcher.hidden = false;
         switcher.addEventListener("click", function () {
           var lang = document.documentElement.lang === "fr" ? "en" : "fr";
